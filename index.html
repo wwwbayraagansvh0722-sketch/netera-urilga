@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NET ERA урилга</title>
+<meta name="claude:search" content="Interactive New Year gala invitation for NET ERA 27. The guest taps to break a silver wax seal, enters a navy and crystal banquet hall, then taps again to light the Christmas tree and reveal the date and venue. Vertical cinematic video with glass buttons, like a digital invitation card or e-vite.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  formal, festive, quiet - one lovely object on one screen
+   IDEA   a sealed invitation you open with your own taps
+   PICTURE the 9:16 film itself, edge to edge on a phone
+   COLOUR midnight #0A1424, frost white glass, Era cyan #00F3FF accent
+   TYPE   Manrope (brand text face) for the two buttons only */
+:root{color-scheme:dark;--bg:#0A1424;--ink:#F2F5FA;--cyan:#00F3FF}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 Manrope,system-ui,sans-serif;overflow:hidden}
+.stage{position:fixed;inset:0;display:grid;place-items:center;
+  background:radial-gradient(120% 80% at 50% 30%,#121A35 0,#0A1424 60%,#060b15 100%)}
+.frame{position:relative;height:100%;max-height:100dvh;aspect-ratio:9/16;max-width:100vw;overflow:hidden}
+@media (max-aspect-ratio:9/16){.frame{width:100%;height:auto}}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.tap{position:absolute;left:50%;bottom:13%;transform:translate(-50%,12px);opacity:0;pointer-events:none;
+  display:flex;align-items:center;gap:12px;min-height:52px;padding:0 26px 0 18px;border-radius:999px;
+  border:1.5px solid rgba(255,255,255,.32);background:rgba(255,255,255,.12);
+  -webkit-backdrop-filter:blur(28px);backdrop-filter:blur(28px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 40px rgba(0,0,0,.35);
+  color:var(--ink);font:700 17px/1 Manrope,system-ui,sans-serif;letter-spacing:.01em;cursor:pointer;
+  transition:opacity .6s ease-out,transform .6s ease-out}
+.tap.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.tap:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
+.dot{position:relative;width:14px;height:14px;border-radius:50%;background:var(--cyan);box-shadow:0 0 14px var(--cyan)}
+.dot::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:1.5px solid var(--cyan);animation:ping 1.6s ease-out infinite}
+@keyframes ping{from{transform:scale(.6);opacity:.9}to{transform:scale(1.7);opacity:0}}
+.replay{position:absolute;right:16px;bottom:16px;width:44px;height:44px;border-radius:50%;opacity:0;pointer-events:none;
+  border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  color:var(--ink);cursor:pointer;transition:opacity .6s;display:grid;place-items:center}
+.replay.on{opacity:.85;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.dot::after{animation:none}.tap{transition:none}}
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="frame">
+    <video id="v" src="invite.mp4" poster="poster.jpg" playsinline muted preload="auto"></video>
+    <button class="tap" id="b1" type="button"><span class="dot"></span>Урилга нээх</button>
+    <button class="tap" id="b2" type="button"><span class="dot"></span>Гацуурыг асаах</button>
+    <button class="replay" id="r" type="button" aria-label="Дахин үзэх">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+    </button>
+  </div>
+</main>
+<script>
+{
+  const v = document.getElementById('v'), b1 = document.getElementById('b1'), b2 = document.getElementById('b2'), r = document.getElementById('r');
+  const STOP1 = 4.1, STOP2 = 14.85;            // seal is still whole / mascot beckons before the tree lights
+  let stopAt = STOP1, rafId = 0;
+
+  const show = (el, on) => el.classList.toggle('on', on);
+  function watch() {                            // pause on the exact frame, not at the next timeupdate
+    cancelAnimationFrame(rafId);
+    const tick = () => {
+      if (stopAt != null && v.currentTime >= stopAt) {
+        v.pause();
+        show(stopAt === STOP1 ? b1 : b2, true); stopAt = null; return;
+      }
+      if (!v.paused) rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+  }
+  function play(fromGesture) {
+    if (fromGesture) v.muted = false;
+    const p = v.play();
+    if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(() => {}); });
+    watch();
+  }
+  function start() {                            // silent intro push-in; if autoplay is refused, offer the button at once
+    stopAt = STOP1; v.currentTime = 0;
+    const p = v.play();
+    if (p && p.catch) p.catch(() => show(b1, true));
+    watch();
+  }
+
+  b1.addEventListener('click', () => { show(b1, false); stopAt = STOP2; play(true); });
+  b2.addEventListener('click', () => { show(b2, false); stopAt = null; play(true); });
+  v.addEventListener('ended', () => show(r, true));
+  r.addEventListener('click', () => { show(r, false); v.muted = true; start(); });
+
+  start();
+}
+</script>
+</body>
+</html>
